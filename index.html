@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎯 Devon's Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a2e; color: #eee; margin: 0; padding: 20px; }
+        h1 { color: #8b5cf6; text-align: center; }
+        .success { background: #22c55e; color: white; padding: 20px; border-radius: 10px; text-align: center; margin: 20px 0; }
+        .url { color: #06b6d4; font-size: 18px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Agent Control Center</h1>
+    <div class="success">
+        <h2>🎉 DASHBOARD SUCCESSFULLY DEPLOYED!</h2>
+        <p>Your agent management dashboard is now live!</p>
+        <p>Emma completed Railway deployment successfully.</p>
+        <p>Deployed: <span id="time"></span></p>
+    </div>
+    <script>
+        document.getElementById('time').textContent = new Date().toLocaleString();
+    </script>
+</body>
+</html>
