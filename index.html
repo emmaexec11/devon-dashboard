@@ -1,176 +1,381 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎯 Agent Control Center</title>
+    <title>🤖 Devon's Agent Dashboard</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, #0f0f23, #1a0f2e, #2d1b69);
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d2d5e 100%);
             color: #e0e6ff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             min-height: 100vh;
+            position: relative;
         }
         
         .container {
             display: flex;
             min-height: 100vh;
+            position: relative;
         }
         
         .main {
             flex: 1;
-            padding: 15px;
-            max-width: calc(100vw - 300px);
+            padding: 20px;
+            max-width: calc(100vw - 350px);
         }
         
         .header {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            padding: 15px 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
         
         .header h1 {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: 700;
             text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
-        }
-        
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            background: linear-gradient(135deg, #e0e6ff, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
             gap: 10px;
-            margin-bottom: 15px;
         }
         
-        .stat-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+        .undo-btn {
+            background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(139, 92, 246, 0.3);
-            padding: 10px;
+            color: #e0e6ff;
+            padding: 8px 16px;
             border-radius: 6px;
-            text-align: center;
-        }
-        
-        .stat-value {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #8b5cf6;
-        }
-        
-        .stat-label {
             font-size: 0.8rem;
-            opacity: 0.8;
-            margin-top: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
         }
         
-        .dashboard {
+        .undo-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+        
+        .columns-container {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 15px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
+            min-height: 500px;
         }
         
         .column {
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
             border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 8px;
-            padding: 10px;
-            min-height: 200px;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 500px;
+            position: relative;
         }
         
         .column-header {
-            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
             font-weight: 600;
-            margin-bottom: 10px;
-            text-align: center;
-            padding: 5px;
-            border-radius: 4px;
+            font-size: 0.9rem;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
         }
         
-        .queued-header { background: rgba(59, 130, 246, 0.2); }
-        .working-header { background: rgba(34, 197, 94, 0.2); }
-        .stuck-header { background: rgba(251, 191, 36, 0.2); }
-        .complete-header { background: rgba(139, 92, 246, 0.2); }
-        .project-complete-header { background: rgba(16, 185, 129, 0.2); }
+        .column-queued .column-header { color: #ffffff; }
+        .column-working .column-header { color: #06b6d4; }
+        .column-stuck .column-header { color: #ef4444; }
+        .column-complete .column-header { color: #22c55e; }
+        .column-project-complete .column-header { color: #f59e0b; }
         
         .task-tile {
             background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 6px;
-            padding: 8px;
-            margin-bottom: 8px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: grab;
+            transition: all 0.3s;
+            position: relative;
         }
         
         .task-tile:hover {
+            border-color: rgba(139, 92, 246, 0.6);
             background: rgba(255, 255, 255, 0.1);
             transform: translateY(-2px);
         }
         
+        .task-tile:active {
+            cursor: grabbing;
+        }
+        
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .task-icon {
+            font-size: 1rem;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #e0e6ff;
+        }
+        
+        .task-channel {
+            font-size: 0.75rem;
+            color: #8b5cf6;
+            margin-left: auto;
+        }
+        
+        .task-description {
+            font-size: 0.8rem;
+            color: #c8d1f0;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+        
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            color: #8b9fc7;
+        }
+        
+        .task-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .task-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e6ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .task-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            transition: width 0.3s ease;
+            animation: progress-pulse 2s infinite;
+        }
+        
+        @keyframes progress-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
         .sidebar {
-            width: 280px;
-            background: rgba(255, 255, 255, 0.02);
+            width: 350px;
+            background: rgba(15, 15, 35, 0.7);
+            backdrop-filter: blur(20px);
             border-left: 1px solid rgba(139, 92, 246, 0.2);
-            padding: 15px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
         }
         
         .usage-panel {
             background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(139, 92, 246, 0.2);
             border-radius: 8px;
             padding: 15px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
         
-        .usage-title {
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #8b5cf6;
+        .usage-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
         }
         
         .usage-bar {
-            background: rgba(255, 255, 255, 0.1);
-            height: 4px;
-            border-radius: 2px;
-            margin: 5px 0;
+            height: 6px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 3px;
             overflow: hidden;
+            margin: 5px 0;
         }
         
         .usage-fill {
             height: 100%;
             background: linear-gradient(90deg, #8b5cf6, #06b6d4);
-            border-radius: 2px;
+            transition: width 0.3s ease;
         }
         
-        .notes {
+        .task-creator {
+            margin-bottom: 20px;
+        }
+        
+        .task-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .task-input {
+            padding: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 6px;
             background: rgba(255, 255, 255, 0.05);
+            color: #e0e6ff;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .task-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+        
+        .priority-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .priority-select {
+            padding: 6px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e6ff;
+            font-size: 0.8rem;
+        }
+        
+        .night-task {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .add-btn:hover {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        }
+        
+        .notes-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .notes-section h3 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .notes-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e0e6ff;
+        }
+        
+        .notes-input {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
             border: 1px solid rgba(139, 92, 246, 0.3);
             border-radius: 8px;
-            padding: 15px;
-        }
-        
-        .notes textarea {
-            width: 100%;
-            height: 150px;
-            background: transparent;
-            border: none;
+            background: rgba(255, 255, 255, 0.05);
             color: #e0e6ff;
-            font-family: inherit;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             resize: vertical;
+            font-family: inherit;
         }
         
-        .notes textarea::placeholder {
-            color: rgba(224, 230, 255, 0.5);
+        .notes-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+        
+        .planner-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .planner-section h3 {
+            color: #8b5cf6;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
         }
     </style>
 </head>
@@ -178,113 +383,465 @@
     <div class="container">
         <div class="main">
             <div class="header">
-                <h1>🎯 Agent Control Center - Devon's Dashboard</h1>
+                <h1>🤖 Devon's Agent Dashboard</h1>
+                <button class="undo-btn">⟲ Undo Last Action</button>
             </div>
-            
-            <div class="stats">
-                <div class="stat-card">
-                    <div class="stat-value">14%</div>
-                    <div class="stat-label">Session Usage</div>
+
+            <div class="columns-container">
+                <!-- Queued Column -->
+                <div class="column column-queued">
+                    <div class="column-header">
+                        📋 Queued
+                    </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value">18%</div>
-                    <div class="stat-label">All Models</div>
+
+                <!-- Working Column -->
+                <div class="column column-working">
+                    <div class="column-header">
+                        ⚡ Working
+                    </div>
+                    
+                    <div class="task-tile">
+                        <div class="task-actions">
+                            <button class="task-btn">✕</button>
+                            <button class="task-btn">✓</button>
+                        </div>
+                        <div class="task-header">
+                            <span class="task-icon">📊</span>
+                            <span class="task-title">Live Dashboard</span>
+                            <span class="task-channel">Development</span>
+                        </div>
+                        <div class="task-description">Added clickable channels and auto-working detection!</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 75%"></div>
+                        </div>
+                        <div class="task-meta">
+                            <span>Age now</span>
+                            <span>Working</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value">29%</div>
-                    <div class="stat-label">Claude Sonnet</div>
+
+                <!-- Stuck Column -->
+                <div class="column column-stuck">
+                    <div class="column-header">
+                        ⚠️ Stuck
+                    </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value">5</div>
-                    <div class="stat-label">Active Tasks</div>
+
+                <!-- Complete Column -->
+                <div class="column column-complete">
+                    <div class="column-header">
+                        ✅ Complete
+                    </div>
+                    
+                    <div class="task-tile">
+                        <div class="task-actions">
+                            <button class="task-btn">✕</button>
+                            <button class="task-btn">✓</button>
+                        </div>
+                        <div class="task-header">
+                            <span class="task-icon">📊</span>
+                            <span class="task-title">Business Grants Research</span>
+                            <span class="task-channel">#grants</span>
+                        </div>
+                        <div class="task-description">Research completed - need to follow up with applications</div>
+                        <div class="task-meta">
+                            <span>1 hour ago</span>
+                            <span>Task Done</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value">3</div>
-                    <div class="stat-label">Complete</div>
+
+                <!-- Project Complete Column -->
+                <div class="column column-project-complete">
+                    <div class="column-header">
+                        🏆 Project Complete
+                    </div>
                 </div>
             </div>
-            
-            <div class="dashboard">
-                <div class="column">
-                    <div class="column-header queued-header">📋 Queued</div>
-                    <div class="task-tile">💰 Business Revenue Analysis</div>
-                    <div class="task-tile">🔍 Market Research Update</div>
-                    <div class="task-tile">🚀 Product Launch Planning</div>
+
+            <div class="notes-section">
+                <h3>📋 Ideas & Notes</h3>
+                <div class="notes-grid">
+                    <div class="notes-item">
+                        <label>💡 Ideas for Next:</label>
+                        <textarea class="notes-input" placeholder="Cool ideas, features to build, things to explore..."></textarea>
+                    </div>
+                    <div class="notes-item">
+                        <label>🎯 Tomorrow's Focus:</label>
+                        <textarea class="notes-input" placeholder="Key priorities and goals for tomorrow..."></textarea>
+                    </div>
+                    <div class="notes-item">
+                        <label>📝 Random Notes:</label>
+                        <textarea class="notes-input" placeholder="Quick thoughts, reminders, context..."></textarea>
+                    </div>
                 </div>
-                
-                <div class="column">
-                    <div class="column-header working-header">⚡ Working</div>
-                    <div class="task-tile">🎆 Railway Dashboard Deploy</div>
-                    <div class="task-tile">📊 Performance Optimization</div>
+            </div>
+
+            <div class="planner-section">
+                <h3>🌳 Visual Project Planner</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <button onclick="addNode()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">+ Add Node</button>
+                    <button onclick="toggleConnectionMode()" id="connectionBtn" style="background: rgba(139, 92, 246, 0.2); color: #8b5cf6; border: 1px solid #8b5cf6; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">🔗 Connect Mode</button>
+                    <button onclick="clearCanvas()" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">🗑️ Clear All</button>
                 </div>
-                
-                <div class="column">
-                    <div class="column-header stuck-header">⏳ Stuck</div>
-                    <div class="task-tile">🔐 API Authentication Issue</div>
-                </div>
-                
-                <div class="column">
-                    <div class="column-header complete-header">✅ Complete</div>
-                    <div class="task-tile">📊 Crypto Analysis System</div>
-                    <div class="task-tile">🧠 Science-Based Habit System</div>
-                    <div class="task-tile">🚀 GitHub Pages Deployment</div>
-                </div>
-                
-                <div class="column">
-                    <div class="column-header project-complete-header">🎉 Project Complete</div>
-                    <div class="task-tile">🔮 Predictive Intelligence</div>
-                    <div class="task-tile">💹 Morning Briefing System</div>
+                <div id="planningCanvas" style="
+                    width: 100%; 
+                    height: 400px; 
+                    background: rgba(255, 255, 255, 0.02); 
+                    border: 1px solid rgba(139, 92, 246, 0.3); 
+                    border-radius: 8px; 
+                    position: relative; 
+                    overflow: hidden;
+                    cursor: crosshair;
+                ">
+                    <!-- Family tree nodes will be added here -->
+                    <svg id="connectionSvg" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;">
+                        <!-- Connection lines will be drawn here -->
+                    </svg>
+                    
+                    <!-- Sample nodes to show the concept -->
+                    <div class="tree-node" style="position: absolute; top: 50px; left: 100px;" data-node-id="1">
+                        <div class="node-content" style="
+                            background: rgba(139, 92, 246, 0.2);
+                            border: 2px solid #8b5cf6;
+                            border-radius: 8px;
+                            padding: 8px 12px;
+                            min-width: 120px;
+                            cursor: move;
+                            position: relative;
+                            z-index: 2;
+                        ">
+                            <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">🚀 Launch Phase</div>
+                            <div style="font-size: 0.7rem; color: #c8d1f0;">Dashboard → Testing → Deploy</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node" style="position: absolute; top: 150px; left: 300px;" data-node-id="2">
+                        <div class="node-content" style="
+                            background: rgba(34, 197, 94, 0.2);
+                            border: 2px solid #22c55e;
+                            border-radius: 8px;
+                            padding: 8px 12px;
+                            min-width: 120px;
+                            cursor: move;
+                            position: relative;
+                            z-index: 2;
+                        ">
+                            <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">📊 Analytics</div>
+                            <div style="font-size: 0.7rem; color: #c8d1f0;">Track usage & feedback</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node" style="position: absolute; top: 250px; left: 150px;" data-node-id="3">
+                        <div class="node-content" style="
+                            background: rgba(239, 68, 68, 0.2);
+                            border: 2px solid #ef4444;
+                            border-radius: 8px;
+                            padding: 8px 12px;
+                            min-width: 120px;
+                            cursor: move;
+                            position: relative;
+                            z-index: 2;
+                        ">
+                            <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">⚡ Quick Fixes</div>
+                            <div style="font-size: 0.7rem; color: #c8d1f0;">Bug fixes & improvements</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        
+
         <div class="sidebar">
             <div class="usage-panel">
-                <div class="usage-title">📎 Claude Usage</div>
-                <div>Session: 14%</div>
-                <div class="usage-bar"><div class="usage-fill" style="width: 14%"></div></div>
-                <div>All Models: 18%</div>
-                <div class="usage-bar"><div class="usage-fill" style="width: 18%"></div></div>
-                <div>Sonnet: 29%</div>
-                <div class="usage-bar"><div class="usage-fill" style="width: 29%"></div></div>
+                <h3>Plan usage limits</h3>
+                <div class="usage-item">
+                    <span>Current session</span>
+                    <span>14% used</span>
+                </div>
+                <div class="usage-bar">
+                    <div class="usage-fill" style="width: 14%"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: #8b9fc7; margin-bottom: 15px;">Resets in 2 h 59 min</div>
+                
+                <div class="usage-item">
+                    <span>Weekly limits</span>
+                    <span>Learn more about usage limits</span>
+                </div>
+                
+                <div class="usage-item">
+                    <span>All models</span>
+                    <span>18% used</span>
+                </div>
+                <div class="usage-bar">
+                    <div class="usage-fill" style="width: 18%"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: #8b9fc7; margin-bottom: 8px;">Resets Sun 8:00 PM</div>
+                
+                <div class="usage-item">
+                    <span>Sonnet only</span>
+                    <span>29% used</span>
+                </div>
+                <div class="usage-bar">
+                    <div class="usage-fill" style="width: 29%"></div>
+                </div>
+                <div style="font-size: 0.75rem; color: #8b9fc7; margin-bottom: 15px;">Resets Sun 8:00 PM</div>
+                
+                <div style="font-size: 0.75rem; color: #8b9fc7;">Last updated: 2 minutes ago 🔄</div>
             </div>
             
-            <div class="notes">
-                <div class="usage-title">📝 Notes</div>
-                <textarea placeholder="Project notes and updates...
-
-✅ Dashboard successfully deployed to GitHub Pages
-🎆 Railway integration ready
-💰 Revenue optimization ongoing
-🚀 Next: Real-time OpenClaw integration
-🎯 Ready for drag-and-drop functionality"></textarea>
+            <div class="task-creator">
+                <h3>🎯 Task Creator</h3>
+                <div class="task-form">
+                    <textarea class="task-input" placeholder="Describe the task..."></textarea>
+                    <div class="priority-controls">
+                        <select class="priority-select">
+                            <option>Medium Priority</option>
+                            <option>High Priority</option>
+                            <option>Low Priority</option>
+                        </select>
+                        <div class="night-task">
+                            <input type="checkbox"> <span>✨ Night Task</span>
+                        </div>
+                    </div>
+                    <button class="add-btn">Add to Queue</button>
+                </div>
+            </div>
+            
+            <div class="task-creator" style="border-top: 1px solid rgba(139, 92, 246, 0.2); padding-top: 20px; margin-top: 20px;">
+                <h3>💬 Chat with Emma</h3>
+                <div style="font-size: 0.8rem; color: #8b9fc7; margin-bottom: 10px;">Briefing System</div>
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 8px; border-radius: 6px; margin-bottom: 10px; border: 1px solid rgba(139, 92, 246, 0.1); height: 120px; overflow-y: auto;">
+                    <div style="background: rgba(59, 130, 246, 0.2); color: #e0e6ff; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 8px; margin-right: 20px;">Perfect dashboard deployed! Column-based with drag & drop exactly as requested 🎯✨</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" placeholder="Message Emma..." style="flex: 1; padding: 8px 10px; border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 4px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); color: #e0e6ff;">
+                    <button style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; border: none; padding: 8px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">Send</button>
+                </div>
             </div>
         </div>
     </div>
-    
+
     <script>
-        // Simple task interaction
-        const tiles = document.querySelectorAll('.task-tile');
-        tiles.forEach(tile => {
-            tile.addEventListener('click', () => {
-                tile.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    tile.style.transform = '';
-                }, 150);
+        // Auto-save notes functionality
+        document.querySelectorAll('.notes-input').forEach(input => {
+            input.addEventListener('input', () => {
+                localStorage.setItem('notes-' + input.placeholder, input.value);
+            });
+            
+            const saved = localStorage.getItem('notes-' + input.placeholder);
+            if (saved) input.value = saved;
+        });
+
+        // Drag and drop functionality (basic implementation)
+        let draggedElement = null;
+
+        document.querySelectorAll('.task-tile').forEach(tile => {
+            tile.addEventListener('dragstart', (e) => {
+                draggedElement = e.target;
+                e.target.style.opacity = '0.5';
+            });
+
+            tile.addEventListener('dragend', (e) => {
+                e.target.style.opacity = '';
+                draggedElement = null;
+            });
+
+            tile.draggable = true;
+        });
+
+        document.querySelectorAll('.column').forEach(column => {
+            column.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+
+            column.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (draggedElement) {
+                    column.appendChild(draggedElement);
+                }
             });
         });
-        
-        // Auto-save notes
-        const textarea = document.querySelector('textarea');
-        textarea.addEventListener('input', () => {
-            localStorage.setItem('dashboard-notes', textarea.value);
-        });
-        
-        // Load saved notes
-        const savedNotes = localStorage.getItem('dashboard-notes');
-        if (savedNotes) {
-            textarea.value = savedNotes;
+
+        console.log('🤖 Devon\'s Column-Based Dashboard Ready!');
+
+        // Family Tree Planning System
+        let nodeCounter = 4;
+        let connectionMode = false;
+        let selectedNode = null;
+        let connections = [];
+
+        function addNode() {
+            const canvas = document.getElementById('planningCanvas');
+            const nodeId = nodeCounter++;
+            
+            const colors = [
+                { bg: 'rgba(139, 92, 246, 0.2)', border: '#8b5cf6' },
+                { bg: 'rgba(34, 197, 94, 0.2)', border: '#22c55e' },
+                { bg: 'rgba(239, 68, 68, 0.2)', border: '#ef4444' },
+                { bg: 'rgba(59, 130, 246, 0.2)', border: '#3b82f6' },
+                { bg: 'rgba(245, 158, 11, 0.2)', border: '#f59e0b' }
+            ];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            const node = document.createElement('div');
+            node.className = 'tree-node';
+            node.setAttribute('data-node-id', nodeId);
+            node.style.position = 'absolute';
+            node.style.top = Math.random() * 300 + 50 + 'px';
+            node.style.left = Math.random() * 400 + 50 + 'px';
+            
+            node.innerHTML = `
+                <div class="node-content" style="
+                    background: ${color.bg};
+                    border: 2px solid ${color.border};
+                    border-radius: 8px;
+                    padding: 8px 12px;
+                    min-width: 120px;
+                    cursor: move;
+                    position: relative;
+                    z-index: 2;
+                ">
+                    <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;" contenteditable="true">New Node</div>
+                    <div style="font-size: 0.7rem; color: #c8d1f0;" contenteditable="true">Click to edit...</div>
+                </div>
+            `;
+            
+            makeDraggable(node);
+            makeConnectable(node);
+            canvas.appendChild(node);
         }
+
+        function makeDraggable(element) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            element.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                if (connectionMode) return;
+                e = e || window.event;
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+                updateConnections();
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+
+        function makeConnectable(element) {
+            element.addEventListener('click', function(e) {
+                if (!connectionMode) return;
+                e.stopPropagation();
+                
+                if (selectedNode === null) {
+                    selectedNode = element;
+                    element.style.boxShadow = '0 0 10px #8b5cf6';
+                } else if (selectedNode !== element) {
+                    createConnection(selectedNode, element);
+                    selectedNode.style.boxShadow = '';
+                    selectedNode = null;
+                } else {
+                    selectedNode.style.boxShadow = '';
+                    selectedNode = null;
+                }
+            });
+        }
+
+        function createConnection(node1, node2) {
+            const connection = {
+                from: node1.getAttribute('data-node-id'),
+                to: node2.getAttribute('data-node-id'),
+                fromElement: node1,
+                toElement: node2
+            };
+            connections.push(connection);
+            updateConnections();
+        }
+
+        function updateConnections() {
+            const svg = document.getElementById('connectionSvg');
+            svg.innerHTML = '';
+            
+            connections.forEach(conn => {
+                const rect1 = conn.fromElement.getBoundingClientRect();
+                const rect2 = conn.toElement.getBoundingClientRect();
+                const canvasRect = document.getElementById('planningCanvas').getBoundingClientRect();
+                
+                const x1 = rect1.left + rect1.width/2 - canvasRect.left;
+                const y1 = rect1.top + rect1.height/2 - canvasRect.top;
+                const x2 = rect2.left + rect2.width/2 - canvasRect.left;
+                const y2 = rect2.top + rect2.height/2 - canvasRect.top;
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', x1);
+                line.setAttribute('y1', y1);
+                line.setAttribute('x2', x2);
+                line.setAttribute('y2', y2);
+                line.setAttribute('stroke', '#8b5cf6');
+                line.setAttribute('stroke-width', '2');
+                line.setAttribute('opacity', '0.6');
+                
+                svg.appendChild(line);
+            });
+        }
+
+        function toggleConnectionMode() {
+            connectionMode = !connectionMode;
+            const btn = document.getElementById('connectionBtn');
+            const canvas = document.getElementById('planningCanvas');
+            
+            if (connectionMode) {
+                btn.style.background = 'rgba(139, 92, 246, 0.4)';
+                btn.innerHTML = '🔗 Connecting...';
+                canvas.style.cursor = 'pointer';
+            } else {
+                btn.style.background = 'rgba(139, 92, 246, 0.2)';
+                btn.innerHTML = '🔗 Connect Mode';
+                canvas.style.cursor = 'crosshair';
+                if (selectedNode) {
+                    selectedNode.style.boxShadow = '';
+                    selectedNode = null;
+                }
+            }
+        }
+
+        function clearCanvas() {
+            const canvas = document.getElementById('planningCanvas');
+            const nodes = canvas.querySelectorAll('.tree-node');
+            nodes.forEach(node => {
+                if (node.getAttribute('data-node-id') !== '1' && 
+                    node.getAttribute('data-node-id') !== '2' && 
+                    node.getAttribute('data-node-id') !== '3') {
+                    node.remove();
+                }
+            });
+            connections = [];
+            updateConnections();
+            nodeCounter = 4;
+        }
+
+        // Initialize existing nodes as draggable and connectable
+        document.querySelectorAll('.tree-node').forEach(node => {
+            makeDraggable(node);
+            makeConnectable(node);
+        });
     </script>
 </body>
 </html>
